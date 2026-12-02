@@ -1,0 +1,45 @@
+{
+  "name": "Road Safety Monochrome",
+
+  "textClasses": {
+    "title": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 28,
+      "color": "#111827"
+    },
+
+    "header": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 18,
+      "color": "#374151"
+    },
+
+    "label": {
+      "fontFace": "Segoe UI",
+      "fontSize": 11,
+      "color": "#6B7280"
+    },
+
+    "callout": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 32,
+      "color": "#111827"
+    }
+  },
+
+  "dataColors": [
+    "#111827",
+    "#374151",
+    "#4B5563",
+    "#6B7280",
+    "#9CA3AF",
+    "#D1D5DB",
+    "#F59E0B",
+    "#DC2626",
+    "#22C55E"
+  ],
+
+  "background": "#F3F4F6",
+  "foreground": "#111827",
+  "tableAccent": "#374151"
+}

@@ -1,0 +1,1015 @@
+createOrReplace
+
+	table _Measures
+		lineageTag: 04537ffb-66fb-4226-9244-cb974768f7dc
+
+		/// Counts the distinct number of collision incidents recorded in the dataset.
+		measure 'Total Collisions' =
+				DISTINCTCOUNT(FactCollisions[collision_index]
+				)
+			formatString: 0
+			lineageTag: 75b9bbc2-0d2d-4a10-acbf-f164c61b795b
+			displayFolder: "KPIs"
+
+		/// Counts the total number of vehicles involved in collisions.
+		measure 'Total Vehicles' =
+				COUNTROWS(FactVehicles
+				)
+			formatString: 0
+			lineageTag: 0c5dc824-180a-4fec-b7ca-9c3247eddad2
+			displayFolder: "KPIs"
+
+		/// Counts the total number of casualties recorded in collisions.
+		measure 'Total Casualties' =
+				COUNTROWS(FactCasualties
+				)
+			formatString: 0
+			lineageTag: 5801fc82-7495-4169-abc0-62efdf4740aa
+			displayFolder: "KPIs"
+
+		/// Counts collisions with fatal severity (severity = 1).
+		measure 'Fatal Collisions' =
+				CALCULATE(
+					[Total Collisions],
+					FactCollisions[collision_severity] = 1
+				)
+			formatString: 0
+			lineageTag: 386c16fd-93b8-4450-9085-fc8d1cc635c5
+			displayFolder: "KPIs"
+
+		/// Counts collisions with serious severity (severity = 2).
+		measure 'Serious Collisions' =
+				CALCULATE(
+					[Total Collisions],
+					FactCollisions[collision_severity] = 2
+				)
+			formatString: 0
+			lineageTag: 5e374f4b-09a4-4dfd-bb54-7e0127481a62
+			displayFolder: "KPIs"
+
+		/// Counts collisions with slight severity (severity = 3).
+		measure 'Slight Collisions' =
+				CALCULATE(
+					[Total Collisions],
+					FactCollisions[collision_severity] = 3
+				)
+			formatString: 0
+			lineageTag: e389a92c-2bc8-4d2b-ac55-38a7c6ba6cf5
+			displayFolder: "KPIs"
+
+		/// Divides Fatal Casualties by Total Collisions to produce a fatality rate percentage.
+		measure 'Fatality Rate' =
+				DIVIDE(
+					[Fatal Casualties],
+					[Total Collisions]
+				)
+			formatString: 0.00%;-0.00%;0.00%
+			lineageTag: 39f7f639-e280-427c-87be-fd0fda84aa36
+			displayFolder: "Rates"
+
+		/// Divides Total Casualties by Total Collisions to find average casualties per collision.
+		measure 'Casualties per Collision' = ```
+				DIVIDE(
+					[Total Casualties],
+					[Total Collisions]
+				)
+				```
+			lineageTag: 8c313786-2475-4004-8ec8-2873e99f1d6a
+			displayFolder: "Rates"
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		/// Divides Total Vehicles by Total Collisions to find average vehicles per collision.
+		measure 'Vehicles per Collision' =
+				DIVIDE(
+					[Total Vehicles],
+					[Total Collisions]
+				)
+			lineageTag: 93fb6540-452e-4b9e-bfa0-73088221459a
+			displayFolder: "Rates"
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		/// Calculates total collisions from the same period in the prior year using SAMEPERIODLASTYEAR.
+		measure 'Collisions Previous Year' =
+				CALCULATE(
+					[Total Collisions],
+					SAMEPERIODLASTYEAR(DimDate[Date])
+				)
+			formatString: 0
+			lineageTag: f81a1b96-0051-4fe0-b036-c8489e81658a
+			displayFolder: "Time Intelligence"
+
+		/// Year-over-year percentage change in total collisions compared to the previous year.
+		measure 'Collision YoY %' =
+				DIVIDE(
+					[Total Collisions] - [Collisions Previous Year],
+					[Collisions Previous Year]
+				)
+			formatString: 0.00%;-0.00%;0.00%
+			lineageTag: f54247b1-bd9d-45d3-8c08-7e6393f1a13c
+			displayFolder: "Rates"
+
+		/// Returns the calendar year with the highest number of recorded collisions.
+		measure 'Highest Collision Year' =
+				MAXX(
+					TOPN(
+						1,
+						VALUES(DimDate[Year]),
+						[Total Collisions],
+						DESC
+					),
+					DimDate[Year]
+				)
+			formatString: 0
+			lineageTag: 449b7a92-2233-42b0-b028-aaad0eb5e98b
+			displayFolder: "Time Intelligence"
+
+		/// Returns the calendar year with the highest number of recorded casualties.
+		measure 'Highest Casualty Year' =
+				MAXX(
+					TOPN(
+						1,
+						VALUES(DimDate[Year]),
+						[Total Casualties],
+						DESC
+					),
+					DimDate[Year]
+				)
+			formatString: 0
+			lineageTag: bbbf2dec-c273-4449-938f-0ee08f679fb3
+			displayFolder: "Time Intelligence"
+
+		/// Calculates the count of fatalities (casualty_severity = 1) from the FactCasualties table.
+		measure 'Fatal Casualties' =
+				CALCULATE(
+					[Total Casualties],
+					FactCasualties[casualty_severity] = 1
+				)
+			formatString: 0
+			lineageTag: b3895e3c-42e4-44d7-bff6-df915b4d58b8
+			displayFolder: "KPIs"
+
+		/// Calculates the count of serious injuries (casualty_severity = 2) from the FactCasualties table.
+		measure 'Serious Casualties' =
+				CALCULATE(
+					[Total Casualties],
+					FactCasualties[casualty_severity] = 2
+				)
+			formatString: 0
+			lineageTag: f9630aee-a031-4aa3-9150-88cb9dc60d1a
+			displayFolder: "KPIs"
+
+		/// Calculates the count of slight injuries (casualty_severity = 3) from the FactCasualties table.
+		measure 'Slight Casualties' =
+				CALCULATE(
+					[Total Casualties],
+					FactCasualties[casualty_severity] = 3
+				)
+			formatString: 0
+			lineageTag: 88af7588-da18-4f65-905d-e2dc23a3fc71
+			displayFolder: "KPIs"
+
+		/// Counts distinct collision indices from FactVehicles to analyze collisions by vehicle type.
+		measure 'Collisions by Vehicle Type' =
+				DISTINCTCOUNT(FactVehicles[collision_index]
+				)
+			formatString: 0
+			lineageTag: 12ed3a67-426f-49c8-ae77-541df3895b81
+			displayFolder: "Vehicle Analysis"
+
+		/// Counts distinct police forces recorded in the FactCollisions table.
+		measure 'Total Police Forces' =
+				DISTINCTCOUNT(FactCollisions[police_force]
+				)
+			formatString: 0
+			lineageTag: daf5c88a-4d01-40fa-84cc-3e614e2a5d1a
+			displayFolder: "Geography"
+
+		/// Identifies the police force with the highest collision volume across all forces.
+		measure 'Highest Collision Police Force' =
+				VAR TopForce =
+				TOPN(
+					1,
+					ADDCOLUMNS(
+						ALL(DimPoliceForce[PoliceForce]),
+						"CollisionCount", CALCULATE(
+							[Total Collisions],
+							ALL(DimDate)
+						)
+					),
+					[CollisionCount],
+					DESC
+				)
+				RETURN
+					MAXX(
+						TopForce,
+						DimPoliceForce[PoliceForce]
+					)
+			lineageTag: b709431d-c12c-4af7-a602-b2ffa357cd2a
+			displayFolder: "Geography"
+
+		/// Percentage of collisions that have a local authority district recorded.
+		measure 'Authority Coverage %' =
+				DIVIDE(
+					COUNT(FactCollisions[local_authority_district]),
+					COUNTROWS(FactCollisions)
+				)
+			formatString: 0.00%;-0.00%;0.00%
+			lineageTag: 2adc746e-e33d-48fc-b6cb-4ea4b9b249cf
+			displayFolder: "Geography"
+
+		/// Percentage of collisions that have a police force value recorded.
+		measure 'Police Force Coverage %' =
+				DIVIDE(
+					COUNT(FactCollisions[police_force]),
+					COUNTROWS(FactCollisions)
+				)
+			formatString: 0.00%;-0.00%;0.00%
+			lineageTag: 47056656-ce72-4561-80f7-6725d1b5d3fd
+			displayFolder: "Geography"
+
+		/// Identifies the police force with the highest casualty count.
+		measure 'Highest Police Force Casualties' =
+				VAR TopForceCasualties =
+				TOPN(
+					1,
+					VALUES(DimPoliceForce[PoliceForce]),
+					[Fatal Casualties],
+					DESC
+				)
+				RETURN
+					MAXX(
+						TopForceCasualties,
+						DimPoliceForce[PoliceForce]
+					)
+			lineageTag: c54c9a9b-def0-4b22-beda-db13098855c0
+			displayFolder: "Geography"
+
+		/// Calculates collisions occurring in urban areas (urban_or_rural_area = 1).
+		measure 'Urban Collisions' =
+				CALCULATE(
+					[Total Collisions],
+					FactCollisions[urban_or_rural_area] = 1
+				)
+			formatString: 0
+			lineageTag: 3497cdea-d17c-4dfd-9f28-632b0c3a4fe6
+			displayFolder: "Geography"
+
+		/// Percentage of all collisions that occurred in urban areas.
+		measure 'Urban Collision %' =
+				VAR UrbanCollisions =
+				CALCULATE(
+					[Total Collisions],
+					DimUrbanRural[Location] = "Urban"
+				)
+				
+				RETURN
+					DIVIDE(
+						UrbanCollisions,
+						[Total Collisions]
+					)
+			formatString: 0.00%;-0.00%;0.00%
+			lineageTag: 014f9748-9a7f-40d2-95ff-e09a0aeb470a
+			displayFolder: "Rates"
+
+		/// Percentage of all collisions that occurred in rural areas.
+		measure 'Rural Collision %' =
+				VAR RuralCollisions =
+				CALCULATE(
+					[Total Collisions],
+					DimUrbanRural[Location] = "Rural"
+				)
+				
+				RETURN
+					DIVIDE(
+						RuralCollisions,
+						[Total Collisions]
+					)
+			formatString: 0.00%;-0.00%;0.00%
+			lineageTag: 2176e018-db16-4d43-a33a-094294c54f42
+			displayFolder: "Rates"
+
+		/// Returns a text insight stating what percentage of collisions are urban.
+		measure 'Urban Collision Insight' =
+				VAR UrbanPct =
+				[Urban Collision %]
+				
+				RETURN
+					"Urban roads accounted for "
+					& FORMAT(
+						UrbanPct,
+						"0.0%"
+					)
+					& " of all recorded collisions."
+			lineageTag: 27908e1a-a838-4166-a67f-60b7fc28a907
+			displayFolder: "Insights\Geography"
+
+		/// Calculates the rate of fatal collisions relative to total collisions.
+		measure 'Fatal Collision Rate' =
+				DIVIDE(
+					CALCULATE(
+						[Total Collisions],
+						FactCollisions[collision_severity] = 1
+					),
+					[Total Collisions]
+				)
+			formatString: 0.00%;-0.00%;0.00%
+			lineageTag: 96d94909-1adc-4504-8b1b-b1fd96c87ead
+			displayFolder: "Rates"
+
+		/// Identifies the weather condition associated with the highest number of collisions.
+		measure 'Most Common Weather' =
+				VAR TopWeather =
+				TOPN(
+					1,
+					VALUES(DimWeather[Weather]),
+					[Total Collisions],
+					DESC
+				)
+				RETURN
+					MAXX(
+						TopWeather,
+						DimWeather[Weather]
+					)
+			lineageTag: 7722368a-77f8-4aa3-bb34-d4af6c7ff521
+			displayFolder: "Environmental"
+
+		/// Identifies the road surface condition associated with the highest number of collisions.
+		measure 'Most Common Road Condition' =
+				VAR TopRoadConditions =
+				TOPN(
+					1,
+					VALUES(DimRoadSurfaceConditions[RoadSurfaceConditions]),
+					[Total Collisions],
+					DESC
+				)
+				RETURN
+					MAXX(
+						TopRoadConditions,
+						DimRoadSurfaceConditions[RoadSurfaceConditions]
+					)
+			lineageTag: 6258a456-a41c-48af-9d01-6a1244583bfe
+			displayFolder: "Environmental"
+
+		/// Identifies the vehicle category with the highest vehicle count.
+		measure 'Most Common Vehicle Category' =
+				VAR TopCategory =
+				TOPN(
+					1,
+					VALUES(DimVehicleType[VehicleCategory]),
+					[Total Vehicles],
+					DESC
+				)
+				RETURN
+					MAXX(
+						TopCategory,
+						DimVehicleType[VehicleCategory]
+					)
+			lineageTag: 7e247346-f8c7-434d-b6d3-657bf3474de5
+			displayFolder: "Vehicle Analysis"
+
+		/// Calculates the average age of drivers involved in collisions.
+		measure 'Average Driver Age' = AVERAGE(FactVehicles[age_of_driver])
+			formatString: 0
+			lineageTag: deb698ef-c4a7-401e-aa55-9555f267f71d
+			displayFolder: "Vehicle Analysis"
+
+		/// Calculates the average age of vehicles involved in collisions.
+		measure 'Average Vehicle Age' =
+				AVERAGE(FactVehicles[age_of_vehicle]
+				)
+			lineageTag: b0ba8c89-a1db-4a78-baf2-33e9c64bfb17
+			displayFolder: "Vehicle Analysis"
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		/// Divides Fatal Casualties by Total Casualties to produce a fatality rate percentage.
+		measure 'Casualty Fatality Rate' =
+				DIVIDE(
+					[Fatal Casualties],
+					[Total Casualties]
+				)
+			formatString: 0.00%;-0.00%;0.00%
+			lineageTag: 18f371aa-c002-497f-b5bc-3ed2d2116c6d
+			displayFolder: "Rates"
+
+		/// Returns a text insight stating which year had the peak collision volume.
+		measure 'Collision Trend Insight' =
+				"Collision volumes peaked in "
+				& [Highest Collision Year]
+				& "."
+			lineageTag: 3af08bae-824d-466a-b908-78098c168f4b
+			displayFolder: "Insights\Overview"
+
+		/// Divides Slight Collisions by Total Collisions to produce a slight collision percentage.
+		measure 'Slight Collision %' =
+				DIVIDE(
+					[Slight Collisions],
+					[Total Collisions]
+				)
+			formatString: 0.00%;-0.00%;0.00%
+			lineageTag: 9c2d5f8f-eb44-4a4d-b522-23573261a8b0
+			displayFolder: "Rates"
+
+		/// Returns a text insight about the distribution of collision severities.
+		measure 'Severity Insight' =
+				"Slight collisions accounted for "
+				& FORMAT(
+					[Slight Collision %],
+					"0.0%"
+				)
+				& " of all recorded collisions."
+			lineageTag: 137851bf-ac4c-45ac-9c63-859d0b04f305
+			displayFolder: "Insights\Overview"
+
+		/// Returns a text insight about which vehicle category had the most collisions.
+		measure 'Vehicle Category Insight' =
+				[Most Common Vehicle Category]
+				& " were involved in the highest number of recorded collisions."
+			lineageTag: a4254093-c2e1-4eeb-8c0c-f063ee9e3034
+			displayFolder: "Insights\Overview"
+
+		/// Returns a text insight about what percentage of casualties were fatalities.
+		measure 'Fatality Insight' =
+				"Fatal collisions represented "
+				& FORMAT(
+					[Fatality Rate],
+					"0.0%"
+				)
+				& " of all recorded casualties."
+			lineageTag: ef6fe265-c73b-4b2a-9cdb-4c41adab9fbd
+			displayFolder: "Insights\Overview"
+
+		/// Returns a text insight about which police force had the highest collision volume.
+		measure 'Police Force Insight' =
+				[Highest Collision Police Force]
+				& " recorded the highest collision volume."
+			lineageTag: fcb8e8a6-7f12-4c31-a512-0146821e59a8
+			displayFolder: "Insights\Geography"
+
+		/// Returns a hex color code based on the selected severity level.
+		measure 'Severity Colour' =
+				SWITCH(
+					SELECTEDVALUE(DimSeverity[Severity]),
+					"Fatal", "#B91C1C",
+					"Serious", "#FB923C",
+					"Slight", "#1E3A5F",
+					"#6B7280"
+				)
+			lineageTag: 25267724-c064-44b9-9e63-ea425f025fad
+			displayFolder: "Formatting"
+
+		/// Returns a hex color code based on the selected gender.
+		measure 'Gender Colour' =
+				SWITCH(
+					SELECTEDVALUE(DimGender[ReportingGender]),
+					"Unknown", "#B91C1C",
+					"Female", "#FB923C",
+					"Male", "#1E3A5F",
+					"#6B7280"
+				)
+			lineageTag: 44843224-94a6-4fd2-9811-05f5eed181d8
+			displayFolder: "Formatting"
+
+		/// Returns a text insight about which police force had the highest collision count.
+		measure 'Highest Collision Force Insight' =
+				[Highest Collision Police Force]
+				&
+				" recorded the highest number of collisions."
+			lineageTag: a4eb4243-efea-4728-9cd9-9685aeea422a
+			displayFolder: "Insights\Geography"
+
+		/// Returns a text insight about which police force had the highest casualty count.
+		measure 'Highest Casualty Force Insight' =
+				[Highest Police Force Casualties]
+				&
+				" recorded the highest number of casualties."
+			lineageTag: de6153af-578d-4559-a585-89629490b237
+			displayFolder: "Insights\Geography"
+
+		/// Returns a text insight about the percentage of collisions occurring in urban areas.
+		measure 'Urban Rural Insight' =
+				FORMAT(
+					[Urban Collision %],
+					"0.0%"
+				)
+				&
+				" of recorded collisions occurred in urban areas."
+			lineageTag: c5cdfcb2-c991-4650-8ca6-90ada0d5b366
+			displayFolder: "Insights\Geography"
+
+		/// Identifies the police force with the highest fatal collision rate.
+		measure 'Highest Fatal Rate Force' =
+				VAR ForceTable =
+				ADDCOLUMNS(
+					VALUES(DimPoliceForce[PoliceForce]),
+					"FatalRate", [Fatal Collision Rate]
+				)
+				
+				VAR TopForce =
+				TOPN(
+					1,
+					ForceTable,
+					[FatalRate],
+					DESC
+				)
+				
+				RETURN
+					MAXX(
+						TopForce,
+						DimPoliceForce[PoliceForce]
+					)
+			lineageTag: 74a1b916-022b-4563-b9ac-4a0f2e9765a1
+			displayFolder: "Geography"
+
+		/// Returns a text insight about which force had the highest fatal collision rate.
+		measure 'Fatal Rate Insight' =
+				[Highest Fatal Rate Force]
+				&
+				" recorded the highest fatal collision rate."
+			lineageTag: 5e0094f5-c02c-4948-9cde-fa06a166676f
+			displayFolder: "Insights\Geography"
+
+		/// Returns a text insight about which weather condition had the most collisions.
+		measure 'Weather Insight' =
+				[Most Common Weather]
+				&
+				" accounted for the highest number of recorded collisions."
+			lineageTag: 88877898-70c6-4f01-8fab-27b009497880
+			displayFolder: "Insights\Environment"
+
+		/// Returns a text insight about the most commonly recorded road surface condition.
+		measure 'Road Surface Insight' =
+				[Most Common Road Condition]
+				&
+				" was the most commonly recorded road surface condition."
+			lineageTag: dea5d10c-7e5e-40eb-88c0-09fa6527d0ed
+			displayFolder: "Insights\Environment"
+
+		/// Identifies the lighting condition associated with the highest number of collisions.
+		measure 'Most Common Light Condition' =
+				VAR LightTable =
+				SUMMARIZE(
+					ALL(FactCollisions),
+					DimLightConditions[Description],
+					"CollisionCount", DISTINCTCOUNT(FactCollisions[collision_index])
+				)
+				
+				RETURN
+					MAXX(
+						TOPN(
+							1,
+							LightTable,
+							[CollisionCount],
+							DESC
+						),
+						DimLightConditions[Description]
+					)
+			lineageTag: f180183d-7b7f-4ff0-93e7-3f9da895171f
+			displayFolder: "Environmental"
+
+		/// Returns a text insight about the most frequently recorded lighting condition.
+		measure 'Light Condition Insight' =
+				[Most Common Light Condition]
+				&
+				" was the most frequently recorded lighting condition."
+			lineageTag: b31c09d0-a5fa-4f71-98b3-6cd61b275479
+			displayFolder: "Insights\Environment"
+
+		/// Identifies the speed limit associated with the highest fatal collision rate.
+		measure 'Highest Fatal Speed Limit' =
+				VAR SpeedTable =
+				ADDCOLUMNS(
+					VALUES(FactCollisions[speed_limit]),
+					"FatalRate", CALCULATE(
+						[Fatal Collision Rate],
+						ALL(DimDate)
+					)
+				)
+				
+				RETURN
+					MAXX(
+						TOPN(
+							1,
+							SpeedTable,
+							[FatalRate],
+							DESC
+						),
+						FactCollisions[speed_limit]
+					)
+			formatString: 0
+			lineageTag: 0de5371e-73f4-4610-a53a-465ad855809a
+			displayFolder: "Environmental"
+
+		/// Returns a text insight about the speed limit with the highest fatal collision rate.
+		measure 'Speed Limit Insight' =
+				"The highest fatal collision rate occurred on "
+				&
+				FORMAT(
+					[Highest Fatal Speed Limit],
+					"0"
+				)
+				&
+				" mph roads."
+			lineageTag: 046e0dce-ba24-47c6-889a-5085a913ddcd
+			displayFolder: "Insights\Environment"
+
+		/// Combines road surface severity and speed limit insights as key findings.
+		measure 'Environmental Key Findings' =
+				"• " & [Road Surface Severity Insight]
+				&
+				UNICHAR(10)
+				&
+				"• " & [Speed Limit Insight]
+			lineageTag: dcd2d3d7-e5bb-4bd0-a08c-c9da278fef75
+			displayFolder: "Insights\Environment"
+
+		/// Calculates total collisions where severity is 1 (fatal) or 2 (serious).
+		measure 'Serious or Fatal Collisions' =
+				CALCULATE(
+					[Total Collisions],
+					FactCollisions[collision_severity] IN {
+						1,
+						2
+					}
+				)
+			formatString: 0
+			lineageTag: b8cc1498-5a93-41bc-8e2a-ab132fb9d198
+			displayFolder: "Environmental"
+
+		/// Divides Serious or Fatal Collisions by Total Collisions to produce a rate percentage.
+		measure 'Serious or Fatal Rate' =
+				DIVIDE(
+					[Serious or Fatal Collisions],
+					[Total Collisions]
+				)
+			lineageTag: 4ed2b9a9-d829-4ea3-a2b7-dbffb5d94147
+			displayFolder: "Rates"
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		/// Identifies the road surface condition with the highest serious/fatal collision rate.
+		measure 'Highest Risk Road Surface' =
+				VAR SurfaceTable =
+				ADDCOLUMNS(
+					ALL(DimRoadSurfaceConditions[RoadSurfaceConditions]),
+					"RiskRate", CALCULATE([Serious or Fatal Rate]
+					)
+				)
+				
+				RETURN
+					MAXX(
+						TOPN(
+							1,
+							SurfaceTable,
+							[RiskRate],
+							DESC
+						),
+						DimRoadSurfaceConditions[RoadSurfaceConditions]
+					)
+			lineageTag: 4a7fea27-0ffc-491d-88e7-ea3f8358e0d1
+			displayFolder: "Environmental"
+
+		/// Returns the numeric risk rate for the highest risk road surface.
+		measure 'Highest Risk Road Surface Rate' =
+				VAR SurfaceTable =
+				ADDCOLUMNS(
+					ALL(DimRoadSurfaceConditions[RoadSurfaceConditions]),
+					"RiskRate", CALCULATE([Serious or Fatal Rate]
+					)
+				)
+				
+				RETURN
+					MAXX(
+						TOPN(
+							1,
+							SurfaceTable,
+							[RiskRate],
+							DESC
+						),
+						[RiskRate]
+					)
+			lineageTag: 48365567-e138-4803-bd49-f6d945c2645d
+			displayFolder: "Environmental"
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		/// Returns a text insight about which road surface has the highest serious/fatal collision proportion.
+		measure 'Road Surface Severity Insight' =
+				[Highest Risk Road Surface]
+				&
+				" recorded the highest proportion of serious and fatal collisions ("
+				&
+				FORMAT(
+					[Highest Risk Road Surface Rate],
+					"0.0%"
+				)
+				&
+				")."
+			lineageTag: 578c5c51-3b60-4858-9e0b-ca9d27d6d281
+			displayFolder: "Insights\Environment"
+
+		/// Combines highest collision force, highest casualty force, urban/rural, and fatal rate insights.
+		measure 'Police Force Key Findings' =
+				"• " & [Highest Collision Force Insight]
+				&
+				UNICHAR(10) &
+				"• " & [Highest Casualty Force Insight]
+				&
+				UNICHAR(10) &
+				"• " & [Urban Rural Insight]
+				&
+				UNICHAR(10) &
+				"• " & [Fatal Rate Insight]
+			lineageTag: 945b519f-b3e7-43e8-b5cf-10513f48af8b
+			displayFolder: "Insights\Geography"
+
+		/// Combines collision trend, severity, vehicle category, and fatality insights as overview findings.
+		measure 'Overview Key Findings' =
+				"• " & [Collision Trend Insight]
+				&
+				UNICHAR(10)
+				&
+				"• " & [Severity Insight]
+				&
+				UNICHAR(10)
+				&
+				"• " & [Vehicle Category Insight]
+				&
+				UNICHAR(10)
+				&
+				"• " & [Fatality Insight]
+			lineageTag: a1092469-2bad-44a9-904d-9c8ad087f7e5
+			displayFolder: "Insights\Overview"
+
+		/// Identifies the driver age group with the highest vehicle count.
+		measure 'Most Common Driver Age Group' =
+				VAR TopAgeGroup =
+				TOPN(
+					1,
+					VALUES(FactVehicles[driver_age_group]),
+					[Total Vehicles],
+					DESC
+				)
+				RETURN
+					MAXX(
+						TopAgeGroup,
+						FactVehicles[driver_age_group]
+					)
+			lineageTag: 8cce6c44-bc4b-49b3-a780-9f553dc36185
+			displayFolder: "Vehicle Analysis"
+
+		/// Identifies the most commonly recorded journey purpose.
+		measure 'Most Common Journey Purpose' =
+				VAR TopPurpose =
+				TOPN(
+					1,
+					VALUES(DimJourneyPurpose[Purpose]),
+					[Total Vehicles],
+					DESC
+				)
+				RETURN
+					MAXX(
+						TopPurpose,
+						DimJourneyPurpose[Purpose]
+					)
+			lineageTag: e31fa0b9-60c4-4ac3-9f64-aa8207d1be18
+			displayFolder: "Vehicle Analysis"
+
+		/// Returns a text insight about the most commonly recorded journey purpose.
+		measure 'Journey Purpose Insight' =
+				[Most Common Journey Purpose]
+				&
+				" was the most commonly recorded journey purpose."
+			lineageTag: a3bbe075-c8bb-4902-b956-7e384ceae754
+			displayFolder: "Insights\Vehicle"
+
+		/// Returns a text insight about the average age of drivers involved in collisions.
+		measure 'Average Driver Age Insight' = ```
+				"The average driver involved in a collision was "
+				&
+				FORMAT(
+					[Average Driver Age],
+					"0"
+				)
+				&
+				" years old."
+				```
+			lineageTag: 26f9a408-9f07-4706-a8df-fd0b7e3d90bc
+			displayFolder: "Insights\Vehicle"
+
+		/// Calculates the count of male drivers involved in collisions.
+		measure 'Male Drivers' =
+				CALCULATE(
+					[Total Vehicles],
+					DimGender[ReportingGender] = "Male"
+				)
+			formatString: 0
+			lineageTag: 7f595ad3-02e7-4a43-a0b4-8bdb319a59f2
+			displayFolder: "Vehicle Analysis"
+
+		/// Calculates the percentage of drivers who were male.
+		measure 'Male Driver Percentage' =
+				DIVIDE(
+					[Male Drivers],
+					[Total Vehicles]
+				)
+			formatString: 0.00%;-0.00%;0.00%
+			lineageTag: c1a2e0ad-b0d8-4064-bde4-b266df49bcd1
+			displayFolder: "Rates"
+
+		/// Returns a text insight about the percentage of male drivers in collisions.
+		measure 'Gender Insight' =
+				FORMAT(
+					[Male Driver Percentage],
+					"0.0%"
+				)
+				&
+				" of recorded drivers involved in collisions were male."
+			lineageTag: 6a072c41-01c1-4ed0-9771-a9070d1f2278
+			displayFolder: "Insights\Vehicle"
+
+		/// Combines vehicle category, driver age, age group, and gender insights as key findings.
+		measure 'Vehicles Key Findings' =
+				"• " & [Vehicle Category Insight] &
+				UNICHAR(10) &
+				"• " & [Average Driver Age Insight]
+				&
+				UNICHAR(10) &
+				"• " & [Driver Age Insight]
+				&
+				UNICHAR(10) &
+				"• " & [Gender Insight]
+			lineageTag: 3bf68381-1b0c-42ba-979a-2e8ddcf8229c
+			displayFolder: "Insights\Vehicle"
+
+		/// Returns a text insight about the most common driver age group in collisions.
+		measure 'Driver Age Insight' =
+				"The highest number of drivers involved in collisions were aged "
+				&
+				[Most Common Driver Age Group]
+				&
+				"."
+			lineageTag: a817d791-7919-47f5-ab76-9dba1013228a
+			displayFolder: "Insights\Vehicle"
+
+		/// Identifies the casualty category with the highest casualty count.
+		measure 'Most Common Casualty Category' =
+				VAR TopCategory =
+				TOPN(
+					1,
+					VALUES(DimCasualtyType[Casualty Category]),
+					[Total Casualties],
+					DESC
+				)
+				
+				RETURN
+					MAXX(
+						TopCategory,
+						DimCasualtyType[Casualty Category]
+					)
+			lineageTag: 85d6438f-5ffd-40cb-8bea-0f3aa4cb3b08
+			displayFolder: "Casualty Analysis"
+
+		/// Returns a text insight about which casualty category was most common.
+		measure 'Casualty Category Insight' =
+				[Most Common Casualty Category]
+				&
+				" accounted for the highest number of recorded casualties."
+			lineageTag: 88ce1e31-2b6b-4e69-bb14-b2961aafd151
+			displayFolder: "Insights\Casualty"
+
+		/// Identifies the age group with the highest number of casualties.
+		measure 'Most Affected Age Group' =
+				VAR TopAgeGroup =
+				TOPN(
+					1,
+					VALUES(FactCasualties[Casualty Age Group]),
+					[Total Casualties],
+					DESC
+				)
+				
+				RETURN
+					MAXX(
+						TopAgeGroup,
+						FactCasualties[Casualty Age Group]
+					)
+			lineageTag: c66988d3-83f1-423f-98b6-ecb4c56dfb32
+			displayFolder: "Casualty Analysis"
+
+		/// Returns a text insight about the age group most affected by casualties.
+		measure 'Age Group Insight' =
+				"The highest number of casualties occurred within the "
+				&
+				[Most Affected Age Group]
+				&
+				" age group."
+			lineageTag: d840d94b-7d7a-4f71-8478-d24ef2cfea46
+			displayFolder: "Insights\Casualty"
+
+		/// Calculates the count of male casualties from the FactCasualties table.
+		measure 'Male Casualties' =
+				CALCULATE(
+					[Total Casualties],
+					DimGender[ReportingGender] = "Male"
+				)
+			formatString: 0
+			lineageTag: e876a2b8-eb45-49a9-952c-25fe4189eb77
+			displayFolder: "Casualty Analysis"
+
+		/// Calculates the percentage of casualties who were male.
+		measure 'Male Casualty Percentage' =
+				DIVIDE(
+					[Male Casualties],
+					[Total Casualties]
+				)
+			formatString: 0.00%;-0.00%;0.00%
+			lineageTag: 2004d39a-b1a0-4226-8f19-5b0b8ff84141
+			displayFolder: "Rates"
+
+		/// Returns a text insight about the percentage of casualties who were male.
+		measure 'Male Gender Insight' =
+				FORMAT(
+					[Male Casualty Percentage],
+					"0.0%"
+				)
+				&
+				" of recorded casualties were male."
+			lineageTag: 0376394c-48d2-4439-a760-1fcdaeea038f
+			displayFolder: "Insights\Casualty"
+
+		/// Divides Slight Casualties by Total Casualties to produce a percentage.
+		measure 'Slight Casualty Percentage' =
+				DIVIDE(
+					[Slight Casualties],
+					[Total Casualties]
+				)
+			formatString: 0.00%;-0.00%;0.00%
+			lineageTag: 46521bb0-4c1b-4e86-84a3-b2d2c8e31041
+			displayFolder: "Rates"
+
+		/// Returns a text insight about the proportion of slight casualties.
+		measure 'Casualty Severity Insight' =
+				"Slight casualties accounted for "
+				&
+				FORMAT(
+					[Slight Casualty Percentage],
+					"0.0%"
+				)
+				&
+				" of all recorded casualties."
+			lineageTag: de4bb775-0b4c-4a0c-aa06-37ee76be8328
+			displayFolder: "Insights\Casualty"
+
+		/// Returns a text insight about what percentage of casualties were fatal.
+		measure 'Casualty Fatality Rate Insight' =
+				"Fatal casualties represented "
+				&
+				FORMAT(
+					[Casualty Fatality Rate],
+					"0.00%"
+				)
+				&
+				" of all recorded casualties."
+			lineageTag: 8c6279e9-2a04-4856-bdca-6e0ee0df2923
+			displayFolder: "Insights\Casualty"
+
+		/// Combines casualty category, age group, male gender, severity, and fatality rate insights.
+		measure 'Casualty Key Findings' =
+				"• " & [Casualty Category Insight]
+				&
+				UNICHAR(10) &
+				"• " & [Age Group Insight]
+				&
+				UNICHAR(10) &
+				"• " & [Male Gender Insight]
+				&
+				UNICHAR(10) &
+				"• " & [Casualty Severity Insight]
+				&
+				UNICHAR(10) &
+				"• " & [Casualty Fatality Rate Insight]
+			lineageTag: cd6c0759-47e5-44d5-9141-c33fc2bd1703
+			displayFolder: "Insights\Casualty"
+
+		column Measure
+			isHidden
+			formatString: 0
+			lineageTag: 8238d87a-80b1-4692-8cd6-bb2426074690
+			displayFolder: "Insights\Casualty"
+			summarizeBy: sum
+			isNameInferred
+			sourceColumn: [Measure]
+
+			annotation SummarizationSetBy = Automatic
+
+		partition _Measures = calculated
+			mode: import
+			source =
+					ROW(
+						"Measure", BLANK()
+					)
+
+		annotation PBI_Id = fce0358d7d9545af94f50e8fb84c5856
+
